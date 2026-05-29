@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Shakshi Singh – Aspiring Data Analyst. SQL, Python, Power BI, Excel. BCA student, United University Prayagraj."/>
+<title>Shakshi Singh | Data Analyst Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:#0c0f14;
+  color:#e2e8f0;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#0c0f14}
+::-webkit-scrollbar-thumb{background:#2d3748;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#4a5568}
+.mono{font-family:'JetBrains Mono',monospace}
+ 
+/* Fade in utility */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.fade-up{animation:fadeUp .6s ease forwards}
+.fade-in{animation:fadeIn .5s ease forwards}
+.delay-1{animation-delay:.1s;opacity:0}
+.delay-2{animation-delay:.2s;opacity:0}
+.delay-3{animation-delay:.3s;opacity:0}
+.delay-4{animation-delay:.4s;opacity:0}
+.delay-5{animation-delay:.5s;opacity:0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+ 
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const NAV_LINKS = ['About','Skills','Projects','Resume','Contact'];
+ 
+const SKILLS = [
+  { name:'SQL', level:85, icon:'🗄️', tags:['CTEs','Window Functions','Joins','RANK','LAG/LEAD'], color:'#38bdf8' },
+  { name:'Python', level:78, icon:'🐍', tags:['Pandas','NumPy','Matplotlib','Seaborn','openpyxl'], color:'#f59e0b' },
+  { name:'Power BI', level:80, icon:'📊', tags:['DAX','Data Modeling','Power Query','Drill-through'], color:'#a78bfa' },
+  { name:'Excel / MIS', level:88, icon:'📋', tags:['Pivot Tables','XLOOKUP','SUMIFS','Dynamic Arrays'], color:'#34d399' },
+  { name:'Data Cleaning', level:82, icon:'🧹', tags:['Null Handling','Deduplication','Type Casting','Normalisation'], color:'#fb923c' },
+  { name:'Data Viz', level:78, icon:'📈', tags:['Charts','KPI Cards','Heatmaps','Dashboards'], color:'#38bdf8' },
+  { name:'HTML / CSS / JS', level:68, icon:'🌐', tags:['Responsive','Git Basics','Version Control'], color:'#f472b6' },
+  { name:'Communication', level:85, icon:'💬', tags:['Storytelling','Presentations','Documentation'], color:'#34d399' },
+];
+ 
+const PROJECTS = [
+  {
+    id:1,
+    num:'01',
+    title:'Retail Sales & Profitability Analysis',
+    stack:['SQL','Power BI','Excel'],
+    category:'Business Analytics',
+    dataset:'50,000+ transactions — simulated retail chain',
+    problem:'A retail chain wanted to understand why revenue dipped 14% in Q3 and which product categories were underperforming.',
+    findings:[
+      'Identified 3 underperforming SKUs contributing ₹2.3L in losses via ABC analysis',
+      'MoM growth analysis revealed Q3 dip driven by electronics category decline',
+      'Top region (North) contributed 42% of revenue but received only 28% of ad budget',
+      'Recommended discontinuing 3 low-margin SKUs → estimated 8–12% revenue recovery',
+    ],
+    kpis:[
+      {label:'Records Analyzed', value:'50K+'},
+      {label:'Revenue Leakage', value:'₹2.3L'},
+      {label:'Recovery Estimate', value:'8–12%'},
+      {label:'Report Pages', value:'6'},
+    ],
+    github:'https://github.com/singh-shakshi',
+    color:'#38bdf8',
+    emoji:'📦',
+  },
+  {
+    id:2,
+    num:'02',
+    title:'HR Analytics — Employee Attrition Study',
+    stack:['Python','Power BI','SQL'],
+    category:'People Analytics',
+    dataset:'IBM HR Dataset — 1,470 employee records',
+    problem:'HR team needed visibility into why the attrition rate crossed 18% — double the industry average.',
+    findings:[
+      'Sales Executives with <3 yrs tenure & salary ≤₹35K had 38% attrition — highest segment',
+      '71% of employees who left had received no promotion in 5 years',
+      'Departments with mandatory overtime showed 2.4× higher attrition',
+      'Built a flight-risk score using DAX; flagged 187 high-risk employees for HR action',
+    ],
+    kpis:[
+      {label:'Records Analyzed', value:'1,470'},
+      {label:'Attrition Rate', value:'18%+'},
+      {label:'High-Risk Flagged', value:'187'},
+      {label:'Top Attrition Segment', value:'38%'},
+    ],
+    github:'https://github.com/singh-shakshi',
+    color:'#a78bfa',
+    emoji:'👥',
+  },
+  {
+    id:3,
+    num:'03',
+    title:'Financial KPI Tracker — MIS Automation',
+    stack:['Excel','Python','SQL'],
+    category:'MIS / Automation',
+    dataset:'Finance team monthly data — 4 business units, 800+ rows',
+    problem:'Replace a manually-updated monthly MIS tracker that consumed 3 hours of a 5-person finance team every month.',
+    findings:[
+      'Redesigned 12-tab Excel MIS using XLOOKUP, dynamic arrays & SUMIFS — update time cut from 3 hrs to 40 min',
+      'Python script (Pandas + openpyxl) auto-pulls and loads source data — eliminated 80% manual entry',
+      'Conditional formatting alerts fire when budget vs actuals variance exceeds 10%',
+      'Tracker adopted as the team\'s standard monthly report across all 4 business units',
+    ],
+    kpis:[
+      {label:'Time Saved', value:'80%'},
+      {label:'Manual Entry Cut', value:'80%'},
+      {label:'Business Units', value:'4'},
+      {label:'Update Time', value:'40 min'},
+    ],
+    github:'https://github.com/singh-shakshi',
+    color:'#34d399',
+    emoji:'💰',
+  },
+];
+ 
+const CERTS = [
+  { name:'Data Visualization with Power BI', org:'Forage', year:'2024', color:'#a78bfa' },
+  { name:'Data Analytics & Python Basics', org:'Microsoft × Physics Wallah', year:'2024', color:'#38bdf8' },
+  { name:'SQL for Data Analytics', org:'StrataScratch / Mode Analytics', year:'Ongoing', color:'#34d399' },
+];
+ 
+// ─── HOOKS ──────────────────────────────────────────────────────────────────
+function useInView(ref, threshold=0.15){
+  const [visible, setVisible] = useState(false);
+  useEffect(()=>{
+    const obs = new IntersectionObserver(([e])=>{
+      if(e.isIntersecting){ setVisible(true); obs.disconnect(); }
+    },{threshold});
+    if(ref.current) obs.observe(ref.current);
+    return ()=>obs.disconnect();
+  },[]);
+  return visible;
+}
+ 
+// ─── SMALL COMPONENTS ───────────────────────────────────────────────────────
+function Badge({children, color='#38bdf8'}){
+  return (
+    <span style={{
+      fontFamily:'JetBrains Mono,monospace',fontSize:'0.62rem',letterSpacing:'0.05em',
+      padding:'3px 9px',borderRadius:'4px',
+      background:`${color}18`,border:`1px solid ${color}40`,color,
+      whiteSpace:'nowrap',
+    }}>{children}</span>
+  );
+}
+ 
+function SectionHeader({num, title}){
+  return (
+    <div style={{display:'flex',alignItems:'center',gap:'16px',marginBottom:'52px'}}>
+      <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.72rem',color:'#64748b',letterSpacing:'0.1em'}}>{num}</span>
+      <h2 style={{fontFamily:'Plus Jakarta Sans,sans-serif',fontSize:'clamp(1.8rem,3vw,2.4rem)',fontWeight:'700',color:'#f1f5f9',letterSpacing:'-0.02em'}}>{title}</h2>
+      <div style={{flex:1,height:'1px',background:'#1e2a38'}}></div>
+    </div>
+  );
+}
+ 
+function Tag({children}){
+  return (
+    <span style={{
+      fontSize:'0.68rem',padding:'3px 8px',borderRadius:'4px',
+      background:'#1a2233',border:'1px solid #2d3748',color:'#94a3b8',
+      fontFamily:'JetBrains Mono,monospace',letterSpacing:'0.03em',
+    }}>{children}</span>
+  );
+}
+ 
+// ─── NAV ────────────────────────────────────────────────────────────────────
+function Nav(){
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState('');
+  const [open, setOpen] = useState(false);
+ 
+  useEffect(()=>{
+    const onScroll = ()=>setScrolled(window.scrollY>40);
+    window.addEventListener('scroll',onScroll,{passive:true});
+    return()=>window.removeEventListener('scroll',onScroll);
+  },[]);
+ 
+  return (
+    <nav style={{
+      position:'fixed',top:0,left:0,right:0,zIndex:100,
+      padding:'0 clamp(20px,4vw,64px)',
+      height:'60px',display:'flex',alignItems:'center',justifyContent:'space-between',
+      background: scrolled ? 'rgba(12,15,20,0.95)' : 'transparent',
+      backdropFilter: scrolled ? 'blur(16px)' : 'none',
+      borderBottom: scrolled ? '1px solid #1a2233' : '1px solid transparent',
+      transition:'all 0.3s ease',
+    }}>
+      <span style={{fontFamily:'JetBrains Mono,monospace',fontWeight:'500',color:'#38bdf8',fontSize:'0.95rem',letterSpacing:'0.05em'}}>ss.</span>
+      {/* Desktop links */}
+      <ul style={{display:'flex',gap:'28px',listStyle:'none',alignItems:'center'}}>
+        {NAV_LINKS.map(l=>(
+          <li key={l} style={{display:'block'}}>
+            <a href={`#${l.toLowerCase()}`} style={{
+              fontFamily:'JetBrains Mono,monospace',fontSize:'0.72rem',letterSpacing:'0.08em',
+              color:'#94a3b8',textDecoration:'none',textTransform:'uppercase',
+              transition:'color 0.2s',
+            }}
+            onMouseEnter={e=>e.target.style.color='#f1f5f9'}
+            onMouseLeave={e=>e.target.style.color='#94a3b8'}
+            >{l}</a>
+          </li>
+        ))}
+        <li>
+          <a href="mailto:singhshakshi9521@gmail.com?subject=Opportunity for Shakshi Singh" style={{
+            fontFamily:'JetBrains Mono,monospace',fontSize:'0.7rem',letterSpacing:'0.08em',
+            padding:'7px 16px',borderRadius:'5px',
+            border:'1px solid #38bdf8',color:'#38bdf8',textDecoration:'none',
+            transition:'all 0.2s',display:'block',
+          }}
+          onMouseEnter={e=>{e.target.style.background='#38bdf8';e.target.style.color='#0c0f14'}}
+          onMouseLeave={e=>{e.target.style.background='transparent';e.target.style.color='#38bdf8'}}
+          >Hire Me</a>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+ 
+// ─── HERO ───────────────────────────────────────────────────────────────────
+function Hero(){
+  return (
+    <section id="hero" style={{
+      minHeight:'100vh',display:'flex',alignItems:'center',
+      padding:'80px clamp(20px,6vw,96px) 60px',
+      position:'relative',overflow:'hidden',
+    }}>
+      {/* Background decoration */}
+      <div style={{position:'absolute',top:'-10%',right:'-5%',width:'500px',height:'500px',
+        borderRadius:'50%',background:'radial-gradient(circle,rgba(56,189,248,0.04) 0%,transparent 65%)',
+        pointerEvents:'none'}}/>
+      <div style={{position:'absolute',bottom:'10%',left:'-5%',width:'400px',height:'400px',
+        borderRadius:'50%',background:'radial-gradient(circle,rgba(167,139,250,0.04) 0%,transparent 65%)',
+        pointerEvents:'none'}}/>
+      {/* Grid */}
+      <div style={{position:'absolute',inset:0,
+        backgroundImage:'linear-gradient(rgba(30,42,56,0.35) 1px,transparent 1px),linear-gradient(90deg,rgba(30,42,56,0.35) 1px,transparent 1px)',
+        backgroundSize:'56px 56px',
+        maskImage:'radial-gradient(ellipse 70% 80% at 80% 50%,black 20%,transparent 70%)',
+        pointerEvents:'none',opacity:0.5}}/>
+ 
+      <div style={{maxWidth:'720px',position:'relative'}}>
+        <div className="fade-up delay-1" style={{
+          display:'inline-flex',alignItems:'center',gap:'8px',
+          fontFamily:'JetBrains Mono,monospace',fontSize:'0.72rem',letterSpacing:'0.12em',
+          color:'#38bdf8',textTransform:'uppercase',marginBottom:'24px',
+        }}>
+          <span style={{width:'6px',height:'6px',borderRadius:'50%',background:'#38bdf8',
+            boxShadow:'0 0 8px #38bdf8',animation:'blink 2s infinite'}}/>
+          Open to Data Analyst &amp; IT Roles — 2025
+        </div>
+ 
+        <h1 className="fade-up delay-2" style={{
+          fontFamily:'Plus Jakarta Sans,sans-serif',
+          fontSize:'clamp(2.8rem,6.5vw,5.5rem)',fontWeight:'700',
+          lineHeight:'1.0',letterSpacing:'-0.03em',
+          marginBottom:'20px',color:'#f8fafc',
+        }}>
+          Shakshi<br/>
+          <span style={{color:'#94a3b8'}}>Singh</span>
+        </h1>
+ 
+        <p className="fade-up delay-3" style={{
+          fontFamily:'JetBrains Mono,monospace',fontSize:'0.9rem',
+          color:'#64748b',letterSpacing:'0.04em',marginBottom:'20px',
+        }}>
+          Aspiring Data Analyst &nbsp;·&nbsp; SQL · Python · Power BI · Excel
+        </p>
+ 
+        <p className="fade-up delay-4" style={{
+          fontSize:'1rem',lineHeight:'1.8',color:'#94a3b8',
+          maxWidth:'540px',marginBottom:'36px',
+        }}>
+          BCA student at United University, Prayagraj. I build end-to-end analytics solutions —
+          from raw data to actionable dashboards. 3 projects across retail, HR &amp; finance.
+          Seeking Data Analyst / MIS Analyst roles at top IT firms.
+        </p>
+ 
+        <div className="fade-up delay-5" style={{display:'flex',flexWrap:'wrap',gap:'12px',marginBottom:'32px'}}>
+          <a href="mailto:singhshakshi9521@gmail.com?subject=Resume Request — Shakshi Singh"
+            style={{
+              display:'inline-flex',alignItems:'center',gap:'8px',
+              padding:'12px 24px',borderRadius:'6px',
+              background:'#38bdf8',color:'#0c0f14',fontWeight:'600',fontSize:'0.85rem',
+              textDecoration:'none',transition:'transform 0.18s,box-shadow 0.18s',
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 8px 24px rgba(56,189,248,0.3)'}}
+            onMouseLeave={e=>{e.currentTarget.style.transform='';e.currentTarget.style.boxShadow=''}}>
+            ↓ Download Resume
+          </a>
+          <a href="https://linkedin.com/in/shakshi-singh-752a41333" target="_blank"
+            style={{
+              display:'inline-flex',alignItems:'center',gap:'8px',
+              padding:'12px 20px',borderRadius:'6px',
+              border:'1px solid #2d3748',color:'#cbd5e1',fontSize:'0.85rem',
+              textDecoration:'none',transition:'border-color 0.2s,color 0.2s',
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor='#94a3b8';e.currentTarget.style.color='#f1f5f9'}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor='#2d3748';e.currentTarget.style.color='#cbd5e1'}}>
+            LinkedIn ↗
+          </a>
+          <a href="https://github.com/singh-shakshi" target="_blank"
+            style={{
+              display:'inline-flex',alignItems:'center',gap:'8px',
+              padding:'12px 20px',borderRadius:'6px',
+              border:'1px solid #2d3748',color:'#cbd5e1',fontSize:'0.85rem',
+              textDecoration:'none',transition:'border-color 0.2s,color 0.2s',
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor='#94a3b8';e.currentTarget.style.color='#f1f5f9'}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor='#2d3748';e.currentTarget.style.color='#cbd5e1'}}>
+            GitHub ↗
+          </a>
+        </div>
+ 
+        {/* Stats row */}
+        <div className="fade-up delay-5" style={{
+          display:'flex',flexWrap:'wrap',gap:'24px',
+          paddingTop:'28px',borderTop:'1px solid #1e2a38',
+        }}>
+          {[['50K+','SQL Rows Queried'],['3','End-to-End Projects'],['₹2.3L','Revenue Leakage Found'],['80%','Automation Gain']].map(([n,l])=>(
+            <div key={l}>
+              <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'1.4rem',fontWeight:'500',color:'#38bdf8',lineHeight:1}}>{n}</div>
+              <div style={{fontSize:'0.72rem',color:'#64748b',marginTop:'4px',letterSpacing:'0.03em'}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+ 
+// ─── ABOUT ──────────────────────────────────────────────────────────────────
+function About(){
+  const ref = useRef();
+  const visible = useInView(ref);
+  return (
+    <section id="about" ref={ref} style={{padding:'80px clamp(20px,6vw,96px)',background:'#0e1219'}}>
+      <SectionHeader num="00" title="About Me"/>
+      <div style={{
+        display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:'24px',
+        opacity: visible?1:0,transform: visible?'translateY(0)':'translateY(20px)',
+        transition:'all 0.6s ease',
+      }}>
+        {/* Main bio */}
+        <div style={{
+          gridColumn:'span 2',
+          background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',
+          padding:'28px 32px',
+        }}>
+          <h3 style={{fontSize:'1.15rem',fontWeight:'600',color:'#f1f5f9',marginBottom:'14px'}}>
+            Hey, I'm Shakshi 👋
+          </h3>
+          <p style={{fontSize:'0.95rem',lineHeight:'1.85',color:'#94a3b8',marginBottom:'14px'}}>
+            I'm a <strong style={{color:'#e2e8f0'}}>BCA student at United University, Prayagraj</strong> (CGPA 7.94/10)
+            with a strong focus on data analytics. I taught myself SQL, Python, and Power BI
+            through hands-on projects — not just certifications.
+          </p>
+          <p style={{fontSize:'0.95rem',lineHeight:'1.85',color:'#94a3b8'}}>
+            My career goal is to join a data-driven team at <strong style={{color:'#e2e8f0'}}>TCS, Infosys, Accenture, Wipro, or Capgemini</strong> as
+            a Data Analyst or MIS Analyst — and use data to help businesses make better decisions,
+            faster.
+          </p>
+        </div>
+ 
+        {[
+          {icon:'📊', title:'Data-First Thinking', desc:'I approach every problem by asking what the data says — not what we assume.'},
+          {icon:'🛠️', title:'End-to-End Projects', desc:'From raw CSV to Power BI dashboard — I handle the full pipeline: clean, query, model, visualize.'},
+          {icon:'📈', title:'Business Impact', desc:'Every analysis links to a decision. I identified ₹2.3L in revenue leakage and cut reporting time 80%.'},
+          {icon:'🎯', title:'Target Companies', desc:'Actively targeting TCS, Infosys, Wipro, Accenture, Cognizant & Capgemini for analyst roles.'},
+        ].map(({icon,title,desc})=>(
+          <div key={title} style={{
+            background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'22px 24px',
+            transition:'border-color 0.2s,transform 0.2s',cursor:'default',
+          }}
+          onMouseEnter={e=>{e.currentTarget.style.borderColor='#2d4a6a';e.currentTarget.style.transform='translateY(-3px)'}}
+          onMouseLeave={e=>{e.currentTarget.style.borderColor='#1e2a38';e.currentTarget.style.transform=''}}>
+            <div style={{fontSize:'1.4rem',marginBottom:'10px'}}>{icon}</div>
+            <div style={{fontSize:'0.95rem',fontWeight:'600',color:'#e2e8f0',marginBottom:'8px'}}>{title}</div>
+            <div style={{fontSize:'0.85rem',lineHeight:'1.65',color:'#64748b'}}>{desc}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+ 
+// ─── SKILL BAR ──────────────────────────────────────────────────────────────
+function SkillBar({name,level,color,visible,delay}){
+  const [width, setWidth] = useState(0);
+  useEffect(()=>{
+    if(visible) setTimeout(()=>setWidth(level), 300 + delay*120);
+  },[visible]);
+  return (
+    <div style={{marginBottom:'6px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:'5px'}}>
+        <span style={{fontSize:'0.82rem',color:'#cbd5e1'}}>{name}</span>
+        <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.7rem',color:'#64748b'}}>{level}%</span>
+      </div>
+      <div style={{height:'4px',background:'#1e2a38',borderRadius:'2px',overflow:'hidden'}}>
+        <div style={{
+          height:'100%',borderRadius:'2px',
+          background:`linear-gradient(90deg,${color},${color}88)`,
+          width:`${width}%`,transition:'width 1s cubic-bezier(0.4,0,0.2,1)',
+        }}/>
+      </div>
+    </div>
+  );
+}
+ 
+// ─── SKILLS ─────────────────────────────────────────────────────────────────
+function Skills(){
+  const ref = useRef();
+  const visible = useInView(ref);
+  return (
+    <section id="skills" ref={ref} style={{padding:'80px clamp(20px,6vw,96px)',background:'#0c0f14'}}>
+      <SectionHeader num="01" title="Technical Skills"/>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:'16px'}}>
+        {SKILLS.map((s,i)=>(
+          <div key={s.name} style={{
+            background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'22px 24px',
+            opacity: visible?1:0,transform: visible?'translateY(0)':'translateY(16px)',
+            transition:`all 0.5s ease ${i*0.07}s`,
+          }}
+          onMouseEnter={e=>{e.currentTarget.style.borderColor=s.color+'55';e.currentTarget.style.transform='translateY(-3px)'}}
+          onMouseLeave={e=>{e.currentTarget.style.borderColor='#1e2a38';e.currentTarget.style.transform=''}}>
+            <div style={{display:'flex',alignItems:'center',gap:'10px',marginBottom:'16px'}}>
+              <div style={{
+                width:'36px',height:'36px',borderRadius:'8px',
+                background:`${s.color}18`,border:`1px solid ${s.color}30`,
+                display:'flex',alignItems:'center',justifyContent:'center',fontSize:'1rem',
+              }}>{s.icon}</div>
+              <span style={{fontWeight:'600',color:'#e2e8f0',fontSize:'0.95rem'}}>{s.name}</span>
+            </div>
+            <SkillBar name={s.name} level={s.level} color={s.color} visible={visible} delay={i}/>
+            <div style={{display:'flex',flexWrap:'wrap',gap:'5px',marginTop:'12px'}}>
+              {s.tags.map(t=><Tag key={t}>{t}</Tag>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+ 
+// ─── PROJECT CARD ───────────────────────────────────────────────────────────
+function ProjectCard({p, visible, delay}){
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div style={{
+      background:'#111827',border:'1px solid #1e2a38',borderRadius:'14px',overflow:'hidden',
+      opacity: visible?1:0,transform: visible?'translateY(0)':'translateY(20px)',
+      transition:`all 0.6s ease ${delay}s`,
+      display:'flex',flexDirection:'column',
+    }}
+    onMouseEnter={e=>e.currentTarget.style.borderColor='#2d4a6a'}
+    onMouseLeave={e=>e.currentTarget.style.borderColor='#1e2a38'}>
+ 
+      {/* Banner */}
+      <div style={{
+        height:'110px',display:'flex',alignItems:'center',
+        padding:'0 28px',gap:'16px',
+        background:`linear-gradient(135deg,${p.color}10 0%,#0c0f14 100%)`,
+        borderBottom:'1px solid #1e2a38',
+        position:'relative',overflow:'hidden',
+      }}>
+        <div style={{fontSize:'2.4rem'}}>{p.emoji}</div>
+        <div>
+          <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.62rem',color:'#64748b',letterSpacing:'0.1em',marginBottom:'4px'}}>PROJECT · {p.num} &nbsp;·&nbsp; {p.category}</div>
+          <h3 style={{fontSize:'1.05rem',fontWeight:'700',color:'#f1f5f9',lineHeight:'1.25'}}>{p.title}</h3>
+        </div>
+        {/* Decorative circle */}
+        <div style={{position:'absolute',right:'-20px',top:'-20px',width:'100px',height:'100px',
+          borderRadius:'50%',background:`${p.color}08`,pointerEvents:'none'}}/>
+      </div>
+ 
+      <div style={{padding:'24px 28px',flex:1,display:'flex',flexDirection:'column',gap:'16px'}}>
+ 
+        {/* Stack badges */}
+        <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
+          {p.stack.map(s=><Badge key={s} color={p.color}>{s}</Badge>)}
+        </div>
+ 
+        {/* Dataset */}
+        <div style={{
+          display:'flex',gap:'10px',alignItems:'flex-start',
+          background:'#0e1219',border:'1px solid #1e2a38',borderRadius:'7px',
+          padding:'10px 14px',
+        }}>
+          <span style={{color:'#64748b',fontSize:'0.75rem',fontFamily:'JetBrains Mono,monospace',marginTop:'1px',whiteSpace:'nowrap'}}>Dataset</span>
+          <span style={{fontSize:'0.82rem',color:'#94a3b8',lineHeight:'1.5'}}>{p.dataset}</span>
+        </div>
+ 
+        {/* Problem */}
+        <div>
+          <div style={{fontSize:'0.72rem',color:'#64748b',letterSpacing:'0.08em',fontFamily:'JetBrains Mono,monospace',textTransform:'uppercase',marginBottom:'6px'}}>Problem Statement</div>
+          <p style={{fontSize:'0.875rem',color:'#94a3b8',lineHeight:'1.7',borderLeft:`3px solid ${p.color}`,paddingLeft:'12px'}}>{p.problem}</p>
+        </div>
+ 
+        {/* KPIs */}
+        <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:'8px'}}>
+          {p.kpis.map(k=>(
+            <div key={k.label} style={{background:'#0e1219',border:'1px solid #1e2a38',borderRadius:'8px',padding:'12px',textAlign:'center'}}>
+              <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'1.15rem',fontWeight:'500',color:p.color}}>{k.value}</div>
+              <div style={{fontSize:'0.68rem',color:'#64748b',marginTop:'3px',letterSpacing:'0.03em'}}>{k.label}</div>
+            </div>
+          ))}
+        </div>
+ 
+        {/* Findings toggle */}
+        <div>
+          <button onClick={()=>setExpanded(!expanded)} style={{
+            width:'100%',padding:'9px 14px',borderRadius:'7px',
+            background:'#0e1219',border:`1px solid ${p.color}30`,
+            color:p.color,fontFamily:'JetBrains Mono,monospace',fontSize:'0.72rem',
+            letterSpacing:'0.06em',cursor:'pointer',textAlign:'left',
+            display:'flex',justifyContent:'space-between',alignItems:'center',
+          }}>
+            <span>{expanded ? '▲ Hide Findings' : '▼ Show Key Findings'}</span>
+          </button>
+          {expanded && (
+            <ul style={{marginTop:'10px',listStyle:'none'}}>
+              {p.findings.map((f,i)=>(
+                <li key={i} style={{
+                  fontSize:'0.84rem',color:'#94a3b8',lineHeight:'1.65',
+                  padding:'6px 0 6px 14px',
+                  borderBottom:'1px solid #1a2233',
+                  position:'relative',
+                }}>
+                  <span style={{position:'absolute',left:0,color:p.color,fontWeight:'bold'}}>›</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+ 
+        {/* Actions */}
+        <div style={{display:'flex',gap:'10px',marginTop:'auto',paddingTop:'8px'}}>
+          <a href={p.github} target="_blank" style={{
+            flex:1,padding:'9px',borderRadius:'6px',
+            background:`${p.color}15`,border:`1px solid ${p.color}40`,
+            color:p.color,fontFamily:'JetBrains Mono,monospace',
+            fontSize:'0.72rem',letterSpacing:'0.06em',
+            textDecoration:'none',textAlign:'center',
+            transition:'background 0.2s',
+          }}
+          onMouseEnter={e=>e.currentTarget.style.background=`${p.color}30`}
+          onMouseLeave={e=>e.currentTarget.style.background=`${p.color}15`}>
+            GitHub ↗
+          </a>
+          <a href="#contact" style={{
+            flex:1,padding:'9px',borderRadius:'6px',
+            background:'#1a2233',border:'1px solid #2d3748',
+            color:'#94a3b8',fontFamily:'JetBrains Mono,monospace',
+            fontSize:'0.72rem',letterSpacing:'0.06em',
+            textDecoration:'none',textAlign:'center',
+            transition:'border-color 0.2s,color 0.2s',
+          }}
+          onMouseEnter={e=>{e.currentTarget.style.borderColor='#475569';e.currentTarget.style.color='#e2e8f0'}}
+          onMouseLeave={e=>{e.currentTarget.style.borderColor='#2d3748';e.currentTarget.style.color='#94a3b8'}}>
+            Case Study →
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+ 
+// ─── PROJECTS ───────────────────────────────────────────────────────────────
+function Projects(){
+  const ref = useRef();
+  const visible = useInView(ref);
+  return (
+    <section id="projects" ref={ref} style={{padding:'80px clamp(20px,6vw,96px)',background:'#0e1219'}}>
+      <SectionHeader num="02" title="Projects"/>
+      <div style={{
+        display:'grid',
+        gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',
+        gap:'20px',
+      }}>
+        {PROJECTS.map((p,i)=>(
+          <ProjectCard key={p.id} p={p} visible={visible} delay={i*0.1}/>
+        ))}
+      </div>
+    </section>
+  );
+}
+ 
+// ─── EXPERIENCE ─────────────────────────────────────────────────────────────
+function Experience(){
+  const ref = useRef();
+  const visible = useInView(ref);
+  return (
+    <section id="experience" style={{padding:'80px clamp(20px,6vw,96px)',background:'#0c0f14'}}>
+      <div ref={ref}>
+        <SectionHeader num="03" title="Experience"/>
+        <div style={{maxWidth:'720px',opacity:visible?1:0,transform:visible?'translateY(0)':'translateY(20px)',transition:'all 0.6s ease'}}>
+ 
+          {/* Internship */}
+          <div style={{
+            background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'28px 32px',
+            marginBottom:'16px',position:'relative',overflow:'hidden',
+          }}>
+            <div style={{position:'absolute',left:0,top:0,bottom:0,width:'3px',background:'linear-gradient(180deg,#38bdf8,#a78bfa)',borderRadius:'3px 0 0 3px'}}/>
+            <div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:'12px',marginBottom:'16px'}}>
+              <div>
+                <div style={{fontSize:'1.05rem',fontWeight:'700',color:'#f1f5f9',marginBottom:'4px'}}>Web Development Intern</div>
+                <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.75rem',color:'#38bdf8',letterSpacing:'0.04em'}}>Code Resite · Remote</div>
+              </div>
+              <span style={{
+                fontFamily:'JetBrains Mono,monospace',fontSize:'0.68rem',
+                padding:'5px 12px',borderRadius:'20px',
+                background:'#1a2233',border:'1px solid #2d3748',color:'#64748b',
+                whiteSpace:'nowrap',alignSelf:'flex-start',
+              }}>Jun 2025 – Jul 2025</span>
+            </div>
+            <ul style={{listStyle:'none'}}>
+              {[
+                'Built and deployed responsive web pages using HTML, CSS, and JavaScript',
+                'Gained hands-on experience with front-end development workflows and Git version control',
+                'Collaborated on code reviews and iterative deployment cycles',
+              ].map((item,i)=>(
+                <li key={i} style={{
+                  fontSize:'0.875rem',color:'#94a3b8',lineHeight:'1.7',
+                  padding:'5px 0 5px 16px',position:'relative',
+                  borderBottom: i<2 ? '1px solid #1a2233' : 'none',
+                }}>
+                  <span style={{position:'absolute',left:0,top:'50%',transform:'translateY(-50%)',width:'5px',height:'5px',borderRadius:'50%',background:'#38bdf8'}}/>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+ 
+          {/* Learning note */}
+          <div style={{
+            background:'#111827',border:'1px dashed #2d3748',borderRadius:'12px',
+            padding:'20px 24px',display:'flex',gap:'14px',alignItems:'flex-start',
+          }}>
+            <div style={{fontSize:'1.3rem',marginTop:'2px'}}>📚</div>
+            <div>
+              <div style={{fontSize:'0.9rem',fontWeight:'600',color:'#e2e8f0',marginBottom:'6px'}}>Currently Building Experience</div>
+              <div style={{fontSize:'0.83rem',color:'#64748b',lineHeight:'1.65'}}>
+                Solving 50+ SQL problems on StrataScratch · Actively applying for Data Analyst / MIS Analyst fresher roles at TCS, Infosys, Wipro, Accenture &amp; Capgemini
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+ 
+// ─── RESUME ─────────────────────────────────────────────────────────────────
+function Resume(){
+  const ref = useRef();
+  const visible = useInView(ref);
+  return (
+    <section id="resume" ref={ref} style={{padding:'80px clamp(20px,6vw,96px)',background:'#0e1219'}}>
+      <SectionHeader num="04" title="Resume & Certifications"/>
+      <div style={{
+        display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
+        gap:'20px',
+        opacity:visible?1:0,transform:visible?'translateY(0)':'translateY(20px)',
+        transition:'all 0.6s ease',
+      }}>
+ 
+        {/* Education */}
+        <div style={{background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'28px 28px',gridColumn:'span 2'}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:'20px'}}>
+            <div>
+              <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.65rem',color:'#f59e0b',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'10px'}}>Education</div>
+              <div style={{fontSize:'1.05rem',fontWeight:'700',color:'#f1f5f9',marginBottom:'6px'}}>Bachelor of Computer Applications</div>
+              <div style={{fontSize:'0.85rem',color:'#94a3b8'}}>United University, Prayagraj · 2024–2027</div>
+              <span style={{
+                display:'inline-block',marginTop:'12px',
+                fontFamily:'JetBrains Mono,monospace',fontSize:'0.7rem',
+                padding:'4px 12px',borderRadius:'4px',
+                background:'rgba(245,158,11,0.1)',border:'1px solid rgba(245,158,11,0.3)',color:'#f59e0b',
+              }}>CGPA: 7.94 / 10</span>
+            </div>
+            <div>
+              <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.65rem',color:'#64748b',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'10px'}}>Highlights</div>
+              {[
+                ['₹2.3L','Revenue leakage identified in Retail project'],
+                ['80%','Manual entry eliminated via MIS automation'],
+                ['3','End-to-end analytics projects delivered'],
+                ['50+','SQL problems solved on StrataScratch'],
+              ].map(([n,l])=>(
+                <div key={l} style={{display:'flex',gap:'12px',alignItems:'flex-start',marginBottom:'8px'}}>
+                  <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.82rem',color:'#38bdf8',fontWeight:'500',minWidth:'40px'}}>{n}</span>
+                  <span style={{fontSize:'0.82rem',color:'#94a3b8',lineHeight:'1.5'}}>{l}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+ 
+        {/* Certs */}
+        <div style={{background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'24px 28px'}}>
+          <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.65rem',color:'#a78bfa',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'16px'}}>Certifications</div>
+          {CERTS.map(c=>(
+            <div key={c.name} style={{
+              display:'flex',gap:'10px',alignItems:'flex-start',
+              padding:'12px 0',borderBottom:'1px solid #1a2233',
+            }}>
+              <div style={{width:'8px',height:'8px',borderRadius:'50%',background:c.color,marginTop:'5px',flexShrink:0}}/>
+              <div>
+                <div style={{fontSize:'0.875rem',color:'#e2e8f0',fontWeight:'500',lineHeight:'1.4'}}>{c.name}</div>
+                <div style={{fontSize:'0.75rem',color:'#64748b',marginTop:'2px'}}>{c.org} · {c.year}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+ 
+        {/* Download card */}
+        <div style={{
+          background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'24px 28px',
+          display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+          textAlign:'center',gap:'16px',position:'relative',overflow:'hidden',
+        }}>
+          <div style={{position:'absolute',top:'-40px',right:'-40px',width:'120px',height:'120px',
+            borderRadius:'50%',background:'radial-gradient(circle,rgba(56,189,248,0.07),transparent 70%)',pointerEvents:'none'}}/>
+          <div style={{fontSize:'2.5rem'}}>📄</div>
+          <div>
+            <div style={{fontSize:'1rem',fontWeight:'700',color:'#f1f5f9',marginBottom:'6px'}}>Shakshi Singh — Resume</div>
+            <div style={{fontSize:'0.82rem',color:'#64748b',lineHeight:'1.6'}}>SQL · Python · Power BI · Excel · 3 Projects · Internship</div>
+          </div>
+          <a href="mailto:singhshakshi9521@gmail.com?subject=Resume Request — Shakshi Singh"
+            style={{
+              width:'100%',padding:'11px',borderRadius:'6px',
+              background:'#38bdf8',color:'#0c0f14',fontWeight:'600',fontSize:'0.85rem',
+              textDecoration:'none',textAlign:'center',
+              transition:'transform 0.18s,box-shadow 0.18s',display:'block',
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 6px 20px rgba(56,189,248,0.25)'}}
+            onMouseLeave={e=>{e.currentTarget.style.transform='';e.currentTarget.style.boxShadow=''}}>
+            ↓ Request Resume
+          </a>
+        </div>
+ 
+      </div>
+    </section>
+  );
+}
+ 
+// ─── CONTACT ────────────────────────────────────────────────────────────────
+function Contact(){
+  const ref = useRef();
+  const visible = useInView(ref);
+  const [form, setForm] = useState({name:'',company:'',email:'',msg:''});
+ 
+  const handleSubmit = ()=>{
+    if(!form.email){alert('Please enter your email.'); return;}
+    const sub = encodeURIComponent(`Opportunity — ${form.company||'Data Analyst Role'} — ${form.name}`);
+    const body = encodeURIComponent(`Hi Shakshi,\n\nName: ${form.name}\nCompany: ${form.company}\nEmail: ${form.email}\n\n${form.msg}\n\nBest regards,\n${form.name}`);
+    window.location.href=`mailto:singhshakshi9521@gmail.com?subject=${sub}&body=${body}`;
+  };
+ 
+  const inputStyle = {
+    width:'100%',padding:'10px 14px',borderRadius:'6px',
+    background:'#0e1219',border:'1px solid #2d3748',
+    color:'#e2e8f0',fontSize:'0.9rem',fontFamily:'Plus Jakarta Sans,sans-serif',
+    outline:'none',transition:'border-color 0.2s',boxSizing:'border-box',
+  };
+ 
+  return (
+    <section id="contact" ref={ref} style={{padding:'80px clamp(20px,6vw,96px)',background:'#0c0f14',position:'relative',overflow:'hidden'}}>
+      <div style={{position:'absolute',bottom:'-100px',left:'50%',transform:'translateX(-50%)',
+        width:'600px',height:'300px',
+        background:'radial-gradient(ellipse,rgba(56,189,248,0.05),transparent 70%)',pointerEvents:'none'}}/>
+      <div style={{
+        maxWidth:'640px',margin:'0 auto',textAlign:'center',position:'relative',
+        opacity:visible?1:0,transform:visible?'translateY(0)':'translateY(20px)',
+        transition:'all 0.6s ease',
+      }}>
+        <div style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.7rem',color:'#38bdf8',letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:'12px'}}>Let's Connect</div>
+        <h2 style={{fontFamily:'Plus Jakarta Sans,sans-serif',fontSize:'clamp(2rem,4vw,3rem)',fontWeight:'700',letterSpacing:'-0.02em',color:'#f8fafc',marginBottom:'14px'}}>Open to Opportunities</h2>
+        <p style={{fontSize:'0.95rem',color:'#94a3b8',lineHeight:'1.75',marginBottom:'36px',maxWidth:'480px',margin:'0 auto 36px'}}>
+          Seeking Data Analyst, MIS Analyst, or entry-level IT roles. I'd love to discuss how I can add value to your team.
+        </p>
+ 
+        {/* Contact form */}
+        <div style={{background:'#111827',border:'1px solid #1e2a38',borderRadius:'12px',padding:'28px',textAlign:'left',marginBottom:'24px'}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px',marginBottom:'12px'}}>
+            {[['name','Your Name','Your Name'],['company','Company','TCS / Infosys / Wipro...']].map(([k,l,p])=>(
+              <div key={k}>
+                <label style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.63rem',color:'#64748b',textTransform:'uppercase',letterSpacing:'0.08em',display:'block',marginBottom:'5px'}}>{l}</label>
+                <input type="text" placeholder={p} value={form[k]}
+                  onChange={e=>setForm({...form,[k]:e.target.value})}
+                  style={inputStyle}
+                  onFocus={e=>e.target.style.borderColor='#38bdf8'}
+                  onBlur={e=>e.target.style.borderColor='#2d3748'}/>
+              </div>
+            ))}
+          </div>
+          <div style={{marginBottom:'12px'}}>
+            <label style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.63rem',color:'#64748b',textTransform:'uppercase',letterSpacing:'0.08em',display:'block',marginBottom:'5px'}}>Email</label>
+            <input type="email" placeholder="recruiter@company.com" value={form.email}
+              onChange={e=>setForm({...form,email:e.target.value})}
+              style={inputStyle}
+              onFocus={e=>e.target.style.borderColor='#38bdf8'}
+              onBlur={e=>e.target.style.borderColor='#2d3748'}/>
+          </div>
+          <div style={{marginBottom:'16px'}}>
+            <label style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.63rem',color:'#64748b',textTransform:'uppercase',letterSpacing:'0.08em',display:'block',marginBottom:'5px'}}>Message</label>
+            <textarea placeholder="Tell me about the role..." value={form.msg}
+              onChange={e=>setForm({...form,msg:e.target.value})}
+              rows="4"
+              style={{...inputStyle,resize:'vertical',minHeight:'90px'}}
+              onFocus={e=>e.target.style.borderColor='#38bdf8'}
+              onBlur={e=>e.target.style.borderColor='#2d3748'}/>
+          </div>
+          <button onClick={handleSubmit} style={{
+            width:'100%',padding:'12px',borderRadius:'6px',
+            background:'#38bdf8',color:'#0c0f14',fontWeight:'600',fontSize:'0.9rem',
+            border:'none',cursor:'pointer',
+            transition:'transform 0.18s,box-shadow 0.18s',
+          }}
+          onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 8px 24px rgba(56,189,248,0.25)'}}
+          onMouseLeave={e=>{e.currentTarget.style.transform='';e.currentTarget.style.boxShadow=''}}>
+            Send Message
+          </button>
+        </div>
+ 
+        {/* Quick links */}
+        <div style={{display:'flex',justifyContent:'center',flexWrap:'wrap',gap:'10px'}}>
+          {[
+            {label:'singhshakshi9521@gmail.com', href:'mailto:singhshakshi9521@gmail.com'},
+            {label:'LinkedIn', href:'https://linkedin.com/in/shakshi-singh-752a41333'},
+            {label:'GitHub', href:'https://github.com/singh-shakshi'},
+            {label:'+91 89576 52116', href:'tel:+918957652116'},
+          ].map(({label,href})=>(
+            <a key={label} href={href} target={href.startsWith('http')?'_blank':undefined}
+              style={{
+                display:'inline-flex',alignItems:'center',gap:'8px',
+                padding:'10px 18px',borderRadius:'7px',
+                background:'#111827',border:'1px solid #1e2a38',
+                color:'#94a3b8',fontSize:'0.8rem',textDecoration:'none',
+                fontFamily: label.includes('@')||label.includes('+91') ? 'JetBrains Mono,monospace' : undefined,
+                transition:'border-color 0.2s,color 0.2s',
+              }}
+              onMouseEnter={e=>{e.currentTarget.style.borderColor='#38bdf8';e.currentTarget.style.color='#38bdf8'}}
+              onMouseLeave={e=>{e.currentTarget.style.borderColor='#1e2a38';e.currentTarget.style.color='#94a3b8'}}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+ 
+// ─── FOOTER ─────────────────────────────────────────────────────────────────
+function Footer(){
+  return (
+    <footer style={{
+      background:'#0c0f14',borderTop:'1px solid #1e2a38',
+      padding:'20px clamp(20px,6vw,96px)',
+      display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:'10px',
+    }}>
+      <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.68rem',color:'#475569'}}>© 2025 Shakshi Singh · Prayagraj, UP</span>
+      <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:'0.68rem',color:'#475569'}}>Data Analyst Portfolio · <span style={{color:'#38bdf8'}}>Available for Hire</span></span>
+    </footer>
+  );
+}
+ 
+// ─── APP ────────────────────────────────────────────────────────────────────
+function App(){
+  return (
+    <>
+      <Nav/>
+      <main>
+        <Hero/>
+        <About/>
+        <Skills/>
+        <Projects/>
+        <Experience/>
+        <Resume/>
+        <Contact/>
+      </main>
+      <Footer/>
+    </>
+  );
+}
+ 
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
